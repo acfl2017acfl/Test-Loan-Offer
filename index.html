@@ -10,12 +10,12 @@
     margin:0;
     padding:0;
     box-sizing:border-box;
-    font-family:'Segoe UI',sans-serif;
+    font-family:Segoe UI, Arial, sans-serif;
 }
 
 body{
     background:#f4f6f9;
-    padding:30px;
+    padding:20px;
 }
 
 .container{
@@ -25,9 +25,9 @@ body{
 
 .card{
     background:#fff;
-    border-radius:15px;
     padding:25px;
-    box-shadow:0 5px 20px rgba(0,0,0,0.08);
+    border-radius:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.08);
 }
 
 h1{
@@ -48,49 +48,49 @@ label{
     margin-bottom:6px;
 }
 
-input{
+input, select{
     width:100%;
     padding:12px;
-    border:1px solid #d9d9d9;
+    border:1px solid #ccc;
     border-radius:8px;
     font-size:15px;
 }
 
 button{
     width:100%;
-    padding:14px;
     margin-top:20px;
-    border:none;
-    border-radius:10px;
+    padding:14px;
     background:#0b3d91;
     color:#fff;
+    border:none;
+    border-radius:8px;
     font-size:16px;
     cursor:pointer;
 }
 
 button:hover{
-    background:#062c6a;
+    background:#082d6b;
 }
 
 .results{
-    display:none;
     margin-top:25px;
+    display:none;
 }
 
-.summary-grid{
+.summary{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
     gap:15px;
 }
 
 .box{
-    border-radius:12px;
     padding:18px;
+    border-radius:12px;
     text-align:center;
 }
 
 .blue{
-    background:#eaf3ff;
+    background:#e8f2ff;
     border-left:5px solid #0b3d91;
 }
 
@@ -100,7 +100,7 @@ button:hover{
 }
 
 .orange{
-    background:#fff4e8;
+    background:#fff7e8;
     border-left:5px solid #ff9800;
 }
 
@@ -109,50 +109,37 @@ button:hover{
     border-left:5px solid #dc3545;
 }
 
-.title{
-    font-size:14px;
+.box-title{
     color:#555;
+    font-size:14px;
 }
 
 .amount{
-    font-size:24px;
-    font-weight:700;
     margin-top:8px;
-}
-
-.progress-container{
-    margin-top:20px;
-}
-
-.progress{
-    width:100%;
-    height:25px;
-    background:#ddd;
-    border-radius:30px;
-    overflow:hidden;
-}
-
-.progress-bar{
-    height:100%;
-    width:0%;
-    background:#28a745;
-    color:#fff;
-    text-align:center;
-    line-height:25px;
+    font-size:22px;
     font-weight:bold;
+}
+
+.warning{
+    margin-top:15px;
+    padding:12px;
+    background:#fff3cd;
+    color:#856404;
+    border-radius:8px;
+    display:none;
 }
 
 .calc{
     margin-top:25px;
     background:#fafafa;
-    border-radius:10px;
     padding:20px;
+    border-radius:10px;
     line-height:1.9;
 }
 
 .calc h3{
-    margin-bottom:10px;
     color:#0b3d91;
+    margin-bottom:10px;
 }
 
 .highlight{
@@ -162,7 +149,7 @@ button:hover{
 
 @media(max-width:768px){
     body{
-        padding:15px;
+        padding:10px;
     }
 }
 </style>
@@ -179,79 +166,103 @@ button:hover{
 
 <div>
 <label>Loan Amount Requested (₹)</label>
-<input type="number" id="loanRequested" placeholder="500000">
+<input type="number" id="loanRequested">
 </div>
 
 <div>
-<label>Loan Tenure (Months)</label>
-<input type="number" id="tenure" placeholder="24">
+<label>Loan Tenure Requested (Months)</label>
+<input type="number" id="tenureRequested">
 </div>
 
 <div>
-<label>Annual Interest Rate (%)</label>
-<input type="number" id="rate" placeholder="24">
-</div>
-
-<div>
-<label>Current EMI Obligations (₹)</label>
-<input type="number" id="currentEmi" placeholder="5000">
+<label>Current EMI (₹)</label>
+<input type="number" id="currentEmi">
 </div>
 
 <div>
 <label>Net Business Income (₹)</label>
-<input type="number" id="income" placeholder="40000">
+<input type="number" id="income">
+</div>
+
+<div>
+<label>Risk Category</label>
+<select id="risk">
+    <option value="Low">Low Risk</option>
+    <option value="Medium">Medium Risk</option>
+    <option value="High">High Risk</option>
+</select>
 </div>
 
 </div>
 
 <button onclick="calculateOffer()">Calculate Offer</button>
 
+<div id="warning" class="warning"></div>
+
 <div id="results" class="results">
 
-<div class="summary-grid">
+<div class="summary">
 
 <div class="box blue">
-<div class="title">Requested Loan</div>
+<div class="box-title">Requested Loan</div>
 <div class="amount" id="requestedLoan"></div>
 </div>
 
-<div class="box orange">
-<div class="title">Safe EMI Capacity</div>
-<div class="amount" id="safeEmi"></div>
+<div class="box blue">
+<div class="box-title">Requested Tenure</div>
+<div class="amount" id="requestedTenure"></div>
 </div>
 
 <div class="box green">
-<div class="title">Max Loan Safe Value</div>
+<div class="box-title">Risk Category</div>
+<div class="amount" id="riskCategory"></div>
+</div>
+
+<div class="box green">
+<div class="box-title">Interest Rate</div>
+<div class="amount" id="interestRate"></div>
+</div>
+
+<div class="box orange">
+<div class="box-title">Allowed Tenure</div>
+<div class="amount" id="allowedTenure"></div>
+</div>
+
+<div class="box orange">
+<div class="box-title">Effective Tenure</div>
+<div class="amount" id="effectiveTenure"></div>
+</div>
+
+<div class="box green">
+<div class="box-title">EMI Eligibility (Safe EMI)</div>
+<div class="amount" id="safeEmi"></div>
+</div>
+
+<div class="box blue">
+<div class="box-title">Max Loan Safe Value</div>
 <div class="amount" id="maxLoan"></div>
 </div>
 
 <div class="box red">
-<div class="title">Final Suggested Loan</div>
+<div class="box-title">Final Suggested Loan</div>
 <div class="amount" id="finalLoan"></div>
 </div>
 
-<div class="box blue">
-<div class="title">EMI on Final Offer</div>
+<div class="box orange">
+<div class="box-title">EMI On Final Offer</div>
 <div class="amount" id="emi"></div>
 </div>
 
 <div class="box green">
-<div class="title">Total Repayment</div>
+<div class="box-title">Total Repayment</div>
 <div class="amount" id="repayment"></div>
 </div>
 
-<div class="box orange">
-<div class="title">Total Interest</div>
+<div class="box blue">
+<div class="box-title">Total Interest</div>
 <div class="amount" id="interest"></div>
 </div>
 
-</div>
-
-<div class="progress-container">
-<h4>Affordability Score</h4>
-<div class="progress">
-<div id="progressBar" class="progress-bar">0%</div>
-</div>
 </div>
 
 <div id="calc" class="calc"></div>
@@ -259,6 +270,7 @@ button:hover{
 </div>
 
 </div>
+
 </div>
 
 <script>
@@ -272,11 +284,8 @@ function calculateOffer(){
     const loanRequested =
         parseFloat(document.getElementById("loanRequested").value) || 0;
 
-    const tenure =
-        parseFloat(document.getElementById("tenure").value) || 0;
-
-    const annualRate =
-        parseFloat(document.getElementById("rate").value) || 0;
+    const tenureRequested =
+        parseFloat(document.getElementById("tenureRequested").value) || 0;
 
     const currentEmi =
         parseFloat(document.getElementById("currentEmi").value) || 0;
@@ -284,45 +293,65 @@ function calculateOffer(){
     const income =
         parseFloat(document.getElementById("income").value) || 0;
 
-    const DSCR_THRESHOLD = 1.25;
+    const risk =
+        document.getElementById("risk").value;
 
-    let safeEmiValue =
-        (income / DSCR_THRESHOLD) - currentEmi;
+    let interestRate = 0;
+    let maxAllowedTenure = 0;
 
-    if(safeEmiValue < 0){
-        safeEmiValue = 0;
+    if(risk === "Low"){
+        interestRate = 27.0;
+        maxAllowedTenure = 36;
+    }
+    else if(risk === "Medium"){
+        interestRate = 27.5;
+        maxAllowedTenure = 30;
+    }
+    else{
+        interestRate = 28.5;
+        maxAllowedTenure = 18;
     }
 
-    const calculatedMaxLoanAmount =
-        safeEmiValue * tenure;
+    const effectiveTenure =
+        Math.min(tenureRequested, maxAllowedTenure);
+
+    const DSCR = 1.25;
+
+    let safeEmi =
+        (income / DSCR)
+        - currentEmi;
+
+    if(safeEmi < 0){
+        safeEmi = 0;
+    }
+
+    const calculatedMaxLoan =
+        safeEmi * effectiveTenure;
 
     const finalSuggestedLoan =
         Math.min(
             loanRequested,
-            calculatedMaxLoanAmount
+            calculatedMaxLoan
         );
 
     const monthlyRate =
-        annualRate / 12 / 100;
+        interestRate / 12 / 100;
 
     let emi = 0;
 
-    if(monthlyRate > 0 && tenure > 0){
+    if(monthlyRate > 0 && effectiveTenure > 0){
 
         emi =
         finalSuggestedLoan *
         monthlyRate *
-        Math.pow(1 + monthlyRate, tenure)
+        Math.pow(1 + monthlyRate, effectiveTenure)
         /
-        (Math.pow(1 + monthlyRate, tenure) - 1);
+        (Math.pow(1 + monthlyRate, effectiveTenure) - 1);
 
-    } else if(tenure > 0){
-
-        emi = finalSuggestedLoan / tenure;
     }
 
     const totalRepayment =
-        emi * tenure;
+        emi * effectiveTenure;
 
     const totalInterest =
         totalRepayment - finalSuggestedLoan;
@@ -330,11 +359,26 @@ function calculateOffer(){
     document.getElementById("requestedLoan").innerHTML =
         formatINR(loanRequested);
 
+    document.getElementById("requestedTenure").innerHTML =
+        tenureRequested + " M";
+
+    document.getElementById("riskCategory").innerHTML =
+        risk;
+
+    document.getElementById("interestRate").innerHTML =
+        interestRate + "%";
+
+    document.getElementById("allowedTenure").innerHTML =
+        maxAllowedTenure + " M";
+
+    document.getElementById("effectiveTenure").innerHTML =
+        effectiveTenure + " M";
+
     document.getElementById("safeEmi").innerHTML =
-        formatINR(safeEmiValue);
+        formatINR(safeEmi);
 
     document.getElementById("maxLoan").innerHTML =
-        formatINR(calculatedMaxLoanAmount);
+        formatINR(calculatedMaxLoan);
 
     document.getElementById("finalLoan").innerHTML =
         formatINR(finalSuggestedLoan);
@@ -348,69 +392,89 @@ function calculateOffer(){
     document.getElementById("interest").innerHTML =
         formatINR(totalInterest);
 
-    let affordability =
-        (finalSuggestedLoan / loanRequested) * 100;
+    const warning =
+        document.getElementById("warning");
 
-    if(!isFinite(affordability)){
-        affordability = 0;
+    if(tenureRequested > maxAllowedTenure){
+
+        warning.style.display = "block";
+
+        warning.innerHTML =
+        "Requested tenure of <b>" +
+        tenureRequested +
+        " months</b> exceeds the maximum allowed tenure for <b>" +
+        risk +
+        " Risk</b>. Effective tenure used for calculation: <b>" +
+        effectiveTenure +
+        " months</b>.";
+
+    }else{
+
+        warning.style.display = "none";
     }
-
-    affordability = Math.min(100, affordability);
-
-    document.getElementById("progressBar").style.width =
-        affordability + "%";
-
-    document.getElementById("progressBar").innerHTML =
-        affordability.toFixed(0) + "%";
 
     document.getElementById("calc").innerHTML = `
 
-    <h3>Detailed Calculation Breakdown</h3>
+    <h3>Calculation Breakdown</h3>
 
-    <b>Step 1 : DSCR Threshold</b><br>
-    DSCR Safe Value Threshold =
-    <span class="highlight">${DSCR_THRESHOLD}</span>
+    <b>Step 1: Risk Mapping</b><br>
+    Risk Category = ${risk}<br>
+    Interest Rate = ${interestRate}%<br>
+    Max Allowed Tenure = ${maxAllowedTenure} Months
 
     <br><br>
 
-    <b>Step 2 : Safe EMI Value</b><br>
+    <b>Step 2: Effective Tenure</b><br>
+
+    MIN(
+    ${tenureRequested},
+    ${maxAllowedTenure}
+    )
+
+    <br>
+
+    = <span class="highlight">${effectiveTenure} Months</span>
+
+    <br><br>
+
+    <b>Step 3: EMI Eligibility (Safe EMI)</b><br>
 
     SAFE EMI =
-    (Net Business Income ÷ DSCR)
+    (Net Business Income ÷ 1.25)
     − Current EMI
 
     <br>
 
-    = (${income.toLocaleString('en-IN')} ÷ ${DSCR_THRESHOLD})
+    = (${income.toLocaleString('en-IN')} ÷ 1.25)
     − ${currentEmi.toLocaleString('en-IN')}
 
     <br>
 
-    = <span class="highlight">${formatINR(safeEmiValue)}</span>
+    = <span class="highlight">${formatINR(safeEmi)}</span>
 
     <br><br>
 
-    <b>Step 3 : Calculated Max Loan Amount Safe Value</b><br>
+    <b>Step 4: Calculated Max Loan Amount Safe Value</b><br>
 
-    Safe EMI × Loan Tenure
-
-    <br>
-
-    = ${safeEmiValue.toLocaleString('en-IN')} × ${tenure}
+    SAFE EMI × Effective Tenure
 
     <br>
 
-    = <span class="highlight">${formatINR(calculatedMaxLoanAmount)}</span>
+    = ${safeEmi.toLocaleString('en-IN')}
+    ×
+    ${effectiveTenure}
+
+    <br>
+
+    = <span class="highlight">${formatINR(calculatedMaxLoan)}</span>
 
     <br><br>
 
-    <b>Step 4 : Final Suggested Loan Amount</b>
-
-    <br>
+    <b>Step 5: Final Suggested Loan Amount</b><br>
 
     MIN(
     ${formatINR(loanRequested)},
-    ${formatINR(calculatedMaxLoanAmount)}
+    ${formatINR(calculatedMaxLoan)}
     )
 
     <br>
@@ -419,22 +483,20 @@ function calculateOffer(){
 
     <br><br>
 
-    <b>Step 5 : EMI on Final Offer</b>
-
-    <br>
+    <b>Step 6: EMI On Final Offer</b><br>
 
     Principal =
     ${formatINR(finalSuggestedLoan)}
 
     <br>
 
-    Interest Rate =
-    ${annualRate}% p.a.
+    Interest =
+    ${interestRate}% p.a.
 
     <br>
 
     Tenure =
-    ${tenure} Months
+    ${effectiveTenure} Months
 
     <br>
 
@@ -451,10 +513,17 @@ function calculateOffer(){
     <b>Total Interest</b> =
     ${formatINR(totalInterest)}
 
+    <br><br>
+
+    <b>Observation</b><br>
+    EMI Eligibility (Safe EMI) = ${formatINR(safeEmi)}<br>
+    EMI On Final Offer = ${formatINR(emi)}
+
     `;
-    
+
     document.getElementById("results").style.display = "block";
 }
+
 </script>
 
 </body>
