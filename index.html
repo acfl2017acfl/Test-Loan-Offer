@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loan Offer Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:30px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.card{
+    background:#fff;
+    border-radius:15px;
+    padding:25px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.08);
+}
+
+h1{
+    text-align:center;
+    color:#0b3d91;
+    margin-bottom:25px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+}
+
+label{
+    font-weight:600;
+    display:block;
+    margin-bottom:6px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:1px solid #d9d9d9;
+    border-radius:8px;
+    font-size:15px;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:20px;
+    border:none;
+    border-radius:10px;
+    background:#0b3d91;
+    color:#fff;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#062c6a;
+}
+
+.results{
+    display:none;
+    margin-top:25px;
+}
+
+.summary-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:15px;
+}
+
+.box{
+    border-radius:12px;
+    padding:18px;
+    text-align:center;
+}
+
+.blue{
+    background:#eaf3ff;
+    border-left:5px solid #0b3d91;
+}
+
+.green{
+    background:#ebfff0;
+    border-left:5px solid #28a745;
+}
+
+.orange{
+    background:#fff4e8;
+    border-left:5px solid #ff9800;
+}
+
+.red{
+    background:#ffecec;
+    border-left:5px solid #dc3545;
+}
+
+.title{
+    font-size:14px;
+    color:#555;
+}
+
+.amount{
+    font-size:24px;
+    font-weight:700;
+    margin-top:8px;
+}
+
+.progress-container{
+    margin-top:20px;
+}
+
+.progress{
+    width:100%;
+    height:25px;
+    background:#ddd;
+    border-radius:30px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:#28a745;
+    color:#fff;
+    text-align:center;
+    line-height:25px;
+    font-weight:bold;
+}
+
+.calc{
+    margin-top:25px;
+    background:#fafafa;
+    border-radius:10px;
+    padding:20px;
+    line-height:1.9;
+}
+
+.calc h3{
+    margin-bottom:10px;
+    color:#0b3d91;
+}
+
+.highlight{
+    color:#0b3d91;
+    font-weight:bold;
+}
+
+@media(max-width:768px){
+    body{
+        padding:15px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<h1>Loan Offer Calculator</h1>
+
+<div class="grid">
+
+<div>
+<label>Loan Amount Requested (₹)</label>
+<input type="number" id="loanRequested" placeholder="500000">
+</div>
+
+<div>
+<label>Loan Tenure (Months)</label>
+<input type="number" id="tenure" placeholder="24">
+</div>
+
+<div>
+<label>Annual Interest Rate (%)</label>
+<input type="number" id="rate" placeholder="24">
+</div>
+
+<div>
+<label>Current EMI Obligations (₹)</label>
+<input type="number" id="currentEmi" placeholder="5000">
+</div>
+
+<div>
+<label>Net Business Income (₹)</label>
+<input type="number" id="income" placeholder="40000">
+</div>
+
+</div>
+
+<button onclick="calculateOffer()">Calculate Offer</button>
+
+<div id="results" class="results">
+
+<div class="summary-grid">
+
+<div class="box blue">
+<div class="title">Requested Loan</div>
+<div class="amount" id="requestedLoan"></div>
+</div>
+
+<div class="box orange">
+<div class="title">Safe EMI Capacity</div>
+<div class="amount" id="safeEmi"></div>
+</div>
+
+<div class="box green">
+<div class="title">Max Loan Safe Value</div>
+<div class="amount" id="maxLoan"></div>
+</div>
+
+<div class="box red">
+<div class="title">Final Suggested Loan</div>
+<div class="amount" id="finalLoan"></div>
+</div>
+
+<div class="box blue">
+<div class="title">EMI on Final Offer</div>
+<div class="amount" id="emi"></div>
+</div>
+
+<div class="box green">
+<div class="title">Total Repayment</div>
+<div class="amount" id="repayment"></div>
+</div>
+
+<div class="box orange">
+<div class="title">Total Interest</div>
+<div class="amount" id="interest"></div>
+</div>
+
+</div>
+
+<div class="progress-container">
+<h4>Affordability Score</h4>
+<div class="progress">
+<div id="progressBar" class="progress-bar">0%</div>
+</div>
+</div>
+
+<div id="calc" class="calc"></div>
+
+</div>
+
+</div>
+</div>
+
+<script>
+
+function formatINR(value){
+    return "₹ " + Math.round(value).toLocaleString('en-IN');
+}
+
+function calculateOffer(){
+
+    const loanRequested =
+        parseFloat(document.getElementById("loanRequested").value) || 0;
+
+    const tenure =
+        parseFloat(document.getElementById("tenure").value) || 0;
+
+    const annualRate =
+        parseFloat(document.getElementById("rate").value) || 0;
+
+    const currentEmi =
+        parseFloat(document.getElementById("currentEmi").value) || 0;
+
+    const income =
+        parseFloat(document.getElementById("income").value) || 0;
+
+    const DSCR_THRESHOLD = 1.25;
+
+    let safeEmiValue =
+        (income / DSCR_THRESHOLD) - currentEmi;
+
+    if(safeEmiValue < 0){
+        safeEmiValue = 0;
+    }
+
+    const calculatedMaxLoanAmount =
+        safeEmiValue * tenure;
+
+    const finalSuggestedLoan =
+        Math.min(
+            loanRequested,
+            calculatedMaxLoanAmount
+        );
+
+    const monthlyRate =
+        annualRate / 12 / 100;
+
+    let emi = 0;
+
+    if(monthlyRate > 0 && tenure > 0){
+
+        emi =
+        finalSuggestedLoan *
+        monthlyRate *
+        Math.pow(1 + monthlyRate, tenure)
+        /
+        (Math.pow(1 + monthlyRate, tenure) - 1);
+
+    } else if(tenure > 0){
+
+        emi = finalSuggestedLoan / tenure;
+    }
+
+    const totalRepayment =
+        emi * tenure;
+
+    const totalInterest =
+        totalRepayment - finalSuggestedLoan;
+
+    document.getElementById("requestedLoan").innerHTML =
+        formatINR(loanRequested);
+
+    document.getElementById("safeEmi").innerHTML =
+        formatINR(safeEmiValue);
+
+    document.getElementById("maxLoan").innerHTML =
+        formatINR(calculatedMaxLoanAmount);
+
+    document.getElementById("finalLoan").innerHTML =
+        formatINR(finalSuggestedLoan);
+
+    document.getElementById("emi").innerHTML =
+        formatINR(emi);
+
+    document.getElementById("repayment").innerHTML =
+        formatINR(totalRepayment);
+
+    document.getElementById("interest").innerHTML =
+        formatINR(totalInterest);
+
+    let affordability =
+        (finalSuggestedLoan / loanRequested) * 100;
+
+    if(!isFinite(affordability)){
+        affordability = 0;
+    }
+
+    affordability = Math.min(100, affordability);
+
+    document.getElementById("progressBar").style.width =
+        affordability + "%";
+
+    document.getElementById("progressBar").innerHTML =
+        affordability.toFixed(0) + "%";
+
+    document.getElementById("calc").innerHTML = `
+
+    <h3>Detailed Calculation Breakdown</h3>
+
+    <b>Step 1 : DSCR Threshold</b><br>
+    DSCR Safe Value Threshold =
+    <span class="highlight">${DSCR_THRESHOLD}</span>
+
+    <br><br>
+
+    <b>Step 2 : Safe EMI Value</b><br>
+
+    SAFE EMI =
+    (Net Business Income ÷ DSCR)
+    − Current EMI
+
+    <br>
+
+    = (${income.toLocaleString('en-IN')} ÷ ${DSCR_THRESHOLD})
+    − ${currentEmi.toLocaleString('en-IN')}
+
+    <br>
+
+    = <span class="highlight">${formatINR(safeEmiValue)}</span>
+
+    <br><br>
+
+    <b>Step 3 : Calculated Max Loan Amount Safe Value</b><br>
+
+    Safe EMI × Loan Tenure
+
+    <br>
+
+    = ${safeEmiValue.toLocaleString('en-IN')} × ${tenure}
+
+    <br>
+
+    = <span class="highlight">${formatINR(calculatedMaxLoanAmount)}</span>
+
+    <br><br>
+
+    <b>Step 4 : Final Suggested Loan Amount</b>
+
+    <br>
+
+    MIN(
+    ${formatINR(loanRequested)},
+    ${formatINR(calculatedMaxLoanAmount)}
+    )
+
+    <br>
+
+    = <span class="highlight">${formatINR(finalSuggestedLoan)}</span>
+
+    <br><br>
+
+    <b>Step 5 : EMI on Final Offer</b>
+
+    <br>
+
+    Principal =
+    ${formatINR(finalSuggestedLoan)}
+
+    <br>
+
+    Interest Rate =
+    ${annualRate}% p.a.
+
+    <br>
+
+    Tenure =
+    ${tenure} Months
+
+    <br>
+
+    EMI =
+    <span class="highlight">${formatINR(emi)}</span>
+
+    <br><br>
+
+    <b>Total Repayment</b> =
+    ${formatINR(totalRepayment)}
+
+    <br>
+
+    <b>Total Interest</b> =
+    ${formatINR(totalInterest)}
+
+    `;
+    
+    document.getElementById("results").style.display = "block";
+}
+</script>
+
+</body>
+</html>
