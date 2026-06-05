@@ -325,8 +325,26 @@ function calculateOffer(){
         safeEmi = 0;
     }
 
-    const calculatedMaxLoan =
+  const monthlyRate =
+    interestRate / 12 / 100;
+
+let calculatedMaxLoan = 0;
+
+if(monthlyRate > 0){
+
+    calculatedMaxLoan =
+        safeEmi *
+        (
+            (1 - Math.pow(1 + monthlyRate, -effectiveTenure))
+            /
+            monthlyRate
+        );
+
+}else{
+
+    calculatedMaxLoan =
         safeEmi * effectiveTenure;
+}
 
     const finalSuggestedLoan =
         Math.min(
