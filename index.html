@@ -328,10 +328,19 @@ function calculateOffer(){
   const monthlyRate =
     interestRate / 12 / 100;
 
+const monthlyRate =
+    interestRate / 12 / 100;
+
 let calculatedMaxLoan = 0;
+
+if(effectiveTenure <= 0){
+    alert("Tenure must be greater than zero");
+    return;
+}
 
 if(monthlyRate > 0){
 
+    // PV Method
     calculatedMaxLoan =
         safeEmi *
         (
@@ -346,15 +355,13 @@ if(monthlyRate > 0){
         safeEmi * effectiveTenure;
 }
 
-    const finalSuggestedLoan =
-        Math.min(
-            loanRequested,
-            calculatedMaxLoan
-        );
+const finalSuggestedLoan =
+    Math.min(
+        loanRequested,
+        calculatedMaxLoan
+    );
 
-    const monthlyRate =
-        interestRate / 12 / 100;
-
+let emi = 0;
     let emi = 0;
 
     if(monthlyRate > 0 && effectiveTenure > 0){
@@ -472,19 +479,17 @@ if(monthlyRate > 0){
 
     <br><br>
 
-    <b>Step 4: Calculated Max Loan Amount Safe Value</b><br>
+   <b>Step 4: Calculated Max Loan Amount Safe Value (PV Method)</b><br>
 
-    SAFE EMI × Effective Tenure
+PV(
+Safe EMI = ${formatINR(safeEmi)},
+Monthly Rate = ${(monthlyRate * 100).toFixed(3)}%,
+Tenure = ${effectiveTenure}
+)
 
-    <br>
+<br>
 
-    = ${safeEmi.toLocaleString('en-IN')}
-    ×
-    ${effectiveTenure}
-
-    <br>
-
-    = <span class="highlight">${formatINR(calculatedMaxLoan)}</span>
+= <span class="highlight">${formatINR(calculatedMaxLoan)}</span>
 
     <br><br>
 
